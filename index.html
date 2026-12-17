@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر الشبكات | Subnet Lab</title>
+
+
+
+
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f4,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#e4e4e2,#2d2d2d);--soft:light-dark(#efefed,#242424);--red:#e4002b;--rs:light-dark(#ffe8ec,#3b0a15);--ok:light-dark(#08783b,#52d68e);--oks:light-dark(#e3f6ea,#0d2a19);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:88px}
+@media(min-width:900px){body{padding-bottom:0}}
+.m,.ltr,input.m{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+h1{font:700 clamp(30px,5vw,44px)/1.05 "IBM Plex Mono",monospace;margin:0;letter-spacing:-.5px;direction:ltr}
+h1 span{color:var(--red)}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--mut);margin:0}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+nav{display:flex;gap:6px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--ink);font-weight:600;padding:8px 16px;border-radius:999px;font-size:16px}
+nav a svg{width:22px;height:22px;display:none}
+nav a[aria-current=page]{background:var(--red);color:#fff}
+@media(max-width:899px){
+ nav{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--card);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+ nav a{flex:1;border-radius:10px;font-size:13px;padding:6px 2px}
+ nav a svg{display:block}
+ nav a[aria-current=page]{background:none;color:var(--red)}
+}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding-block:20px 40px}
+[hidden]{display:none!important} .vl .nm{overflow-wrap:anywhere} #exact{white-space:pre-wrap;max-height:14rem;overflow:auto;text-align:left} :focus-visible{outline:3px solid #3984d9;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,26px);margin-bottom:16px}
+.hello{border:2px solid var(--red)}
+.hello ol{margin:8px 0 12px;padding-inline-start:22px}
+.hello li{margin-bottom:4px}
+label{display:block;font-weight:700;margin-bottom:6px}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+input.big{font:700 clamp(20px,4.5vw,28px) "IBM Plex Mono",monospace;direction:ltr;text-align:left;min-height:64px;border-color:var(--ink)}
+textarea{min-height:150px;direction:ltr;font-family:"IBM Plex Mono",monospace;resize:vertical}
+button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;border-radius:12px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.ghost{border-color:transparent;background:none;color:var(--mut);padding-inline:8px}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{margin-top:12px}
+.chips span{font-size:14px;color:var(--mut);margin-inline-end:4px}
+.chips button{direction:ltr;min-height:40px;padding:4px 12px;font:500 14px "IBM Plex Mono",monospace;border-radius:999px}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+.err:empty{display:none}
+.sl{display:flex;align-items:center;gap:12px;margin-top:14px}
+.sl input{border:0;padding:0;min-height:44px;accent-color:var(--red);direction:ltr;background:none}
+.sl b{font:700 26px/1 "IBM Plex Mono",monospace;color:var(--red);min-width:3.2ch;direction:ltr}
+.sl span{font-weight:700;white-space:nowrap}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+@media(min-width:700px){.ans{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ans div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.ans div.main{background:var(--red);color:#fff;grid-column:1/-1}
+.ans small{display:block;font-size:14px;font-weight:600;opacity:.85}
+.ans b{display:block;white-space:nowrap;font:700 clamp(15px,4vw,22px)/1.3 "IBM Plex Mono",monospace;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.ans em{display:block;font-style:normal;font-size:13px;opacity:.8}
+dl.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:14px 0 0}
+dl.kv dt,dl.kv dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+dl.kv dt{color:var(--mut)}
+dl.kv dd{font:700 16px "IBM Plex Mono",monospace;direction:ltr;text-align:left}
+dl.kv dd.ar{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl;font-size:15px}
+.tools{margin-top:12px}
+.tools button{flex:1 1 130px;padding-inline:8px}
+ol.st{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.st li{counter-increment:s;position:relative;padding:12px 48px 12px 0;border-bottom:1px solid var(--line)}
+ol.st li:last-child{border:0}
+ol.st li::before{content:counter(s);position:absolute;right:0;top:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:700 15px "IBM Plex Mono",monospace}
+ol.st b.t{display:block;margin-bottom:2px}
+.mul{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;direction:ltr}
+.mul span{font:500 13px "IBM Plex Mono",monospace;padding:2px 8px;background:var(--soft);border-radius:6px}
+.mul span.on{background:var(--red);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+thead th{font-size:14px;color:var(--mut);font-weight:600}
+table.oct{direction:ltr;width:auto;margin-top:8px}
+table.oct th,table.oct td{text-align:center;padding:0;border:0}
+table.oct thead th{font:500 12px "IBM Plex Mono",monospace;padding-bottom:4px}
+table.oct tbody th{text-align:left;padding-right:10px;font-size:14px;font-family:"IBM Plex Sans Arabic",sans-serif}
+table.oct td{width:34px;height:34px;font:700 16px "IBM Plex Mono",monospace;border:2px solid var(--card);border-radius:8px}
+td.n,.bits .n{background:var(--rs);color:var(--red)}
+td.n.b1,.bits .n.b1{background:var(--red);color:#fff}
+td.h,.bits .h{background:var(--soft);color:var(--mut)}
+td.h.b1,.bits .h.b1{background:var(--ink);color:var(--card)}
+table.oct td.dec{background:none;color:var(--ink);width:auto;padding-left:12px;text-align:left}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:10px 0 0;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.sr{display:flex;align-items:center;gap:10px;direction:ltr;margin-bottom:4px;width:max-content}
+.sr .sl2{width:150px;font-size:13px;font-weight:600;text-align:left;font-family:"IBM Plex Mono",monospace}
+.bits{display:flex}
+.bits>*{width:21px;height:30px;display:grid;place-items:center;font:700 13px "IBM Plex Mono",monospace;border:1px solid var(--card);padding:0;min-height:0;border-radius:4px}
+.bits button{cursor:pointer}
+.bits .gap{margin-right:8px}
+.bits .cut{box-shadow:inset -3px 0 0 var(--ink)}
+.sd{font:500 13px "IBM Plex Mono",monospace;color:var(--mut)}
+details.card>summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";font:700 24px "IBM Plex Mono",monospace;color:var(--red)}
+details.card[open]>summary::after{content:"−"}
+details.card[open]>summary{margin-bottom:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:899px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g2>.card{margin-bottom:0}.g2{margin-bottom:16px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;background:none;min-height:44px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:8px;margin-bottom:8px}
+.vr button{padding:0}
+.bar{display:flex;height:52px;direction:ltr;border-radius:10px;overflow:hidden;margin:12px 0 6px;background:var(--soft)}
+.bar div{display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:700;color:#fff;border-right:2px solid var(--card)}
+.bar .f{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--card) 8px 16px);color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.nums div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.nums b{display:block;font:700 clamp(20px,3vw,26px) "IBM Plex Mono",monospace;direction:ltr;text-align:right}
+.nums span{color:var(--mut);font-size:14px}
+td.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;white-space:nowrap}
+tr.bad td{color:var(--red)}
+.fb{padding:12px 14px;margin-top:14px;font-weight:700;border-radius:12px}
+.fb.ok{background:var(--oks);color:var(--ok)}
+.fb.no{background:var(--rs);color:var(--red)}
+.fb:empty{display:none}
+.stats{margin-bottom:12px}
+.stats div{text-align:center}
+.stats b{display:block;font:700 clamp(22px,4vw,32px)/1.1 "IBM Plex Mono",monospace}
+.stats div:first-child b{color:var(--red)}
+.stats span{font-size:13px;color:var(--mut)}
+.qt{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.5;margin-bottom:14px}
+.qt .ltr{color:var(--red)}
+.timer{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;background:var(--red);transition:width .25s linear}
+.qbtn button{flex:1 1 0;padding-inline:6px}
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;direction:ltr;margin:8px 0 18px}
+.tiles div{text-align:center;padding:10px 2px;background:var(--soft);border-radius:10px}
+.tiles b{display:block;font:700 clamp(14px,2.6vw,22px) "IBM Plex Mono",monospace}
+.tiles span{font:500 11px "IBM Plex Mono",monospace;color:var(--mut)}
+.tiles.r b{color:var(--red)}
+tr.cur td{background:var(--rs)}
+tbody tr.pick{cursor:pointer}
+tbody tr.pick:hover td{background:var(--soft)}
+footer{color:var(--mut);font-size:14px;padding-block:10px 30px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-family:"IBM Plex Sans Arabic",sans-serif;white-space:normal}.stack td:empty{display:none}.stack td.mono{white-space:normal}.vr{grid-template-columns:minmax(0,1fr) 96px 48px}}
+.stp{display:flex;align-items:center;gap:10px;margin-top:14px}
+.stp span{font-weight:700;flex:1}
+.stp button{width:52px;min-height:52px;padding:0;font:700 26px/1 "IBM Plex Mono",monospace;border-radius:50%}
+.stp b{font:700 28px/1 "IBM Plex Mono",monospace;color:var(--red);min-width:3.4ch;text-align:center}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none}
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+details.big-sum>summary{color:var(--red)}
+.tools{flex-wrap:nowrap}
+.tools button{flex:1 1 0;min-height:44px;font-size:15px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:10px}
+.prow .seg{flex:1 1 230px;margin:0;overflow:hidden}
+.prow>button{flex:1 1 140px!important}
+.prow>button{flex:none;border-radius:12px}
+.stats{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+.stats div{border:0;background:none;padding:0 4px}
+.stats b{font-size:22px}
+.vl>div{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.vl>div:last-child{border:0}
+.vl .nm{font-weight:700}
+.vl .nt{font:700 18px "IBM Plex Mono",monospace;direction:ltr;text-align:left;color:var(--red)}
+.vl .dt{grid-column:1/-1;font:500 14px "IBM Plex Mono",monospace;color:var(--mut);direction:ltr;text-align:right}
+.vl .bad{color:var(--red)}
+@media(max-width:600px){header .wrap{padding-block:12px}.sub{display:none}h1{font-size:28px}main{padding-top:12px}.card{padding:16px;margin-bottom:12px}.qt{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Calculator hierarchy and compact screens */
+:root{--red:light-dark(#b41439,#ff8ba2);--bg:light-dark(#f3f5f8,#10151d);--card:light-dark(#fff,#19212c);--soft:light-dark(#edf2f7,#242f3d);--line:light-dark(#d7dfe9,#354255)}
+h1{font-size:clamp(26px,4vw,34px)}
+h1 span{color:var(--red)}
+.card{box-shadow:0 3px 12px #10284406}
+.ans div.main{background:linear-gradient(115deg,#123b51,#13243d);color:white;padding:16px 20px}
+.ans div.main b{font-size:clamp(18px,4.9vw,32px);letter-spacing:-.4px}
+.ans div:not(.main) b{font-size:clamp(13px,2vw,19px)}
+.ans div:nth-child(n+4){border-inline-start:3px solid #15967b}
+#ipRole{font-size:15px;line-height:1.6;padding:8px 0;color:var(--mut)}
+#ipRole.warn{color:var(--red);font-weight:700}
+#cin[aria-invalid=true]{border-color:var(--red)}
+#cin{font-size:clamp(17px,4.4vw,25px);min-height:54px}
+#ccopy,button.pri,.mul span.on,td.n.b1,.bits .n.b1,ol.st li::before,.seg button[aria-pressed=true]{background:#ac1439;color:white}
+#exact{padding:12px;background:var(--soft);border-radius:10px}
+@media(min-width:900px){nav a[aria-current=page]{background:#ac1439}nav a{flex-direction:row;gap:7px}nav a svg{display:block;width:18px}}
+@media(max-width:760px){
+ .ans div:not(.main){padding:10px 7px}
+ .ans div:not(.main) b{font-size:clamp(12px,3.5vw,17px)}
+ .vl .dt{overflow-wrap:anywhere;font-size:13px}
+ .vl>div{grid-template-columns:1fr}
+ .vl .nt{text-align:right}
+ #smode button{padding:8px 4px;font-size:14px}
+ .chips button{min-height:44px}
+}
+@media(max-width:365px){.ans{grid-template-columns:1fr}.ans div:not(.main){display:flex;align-items:center;justify-content:space-between;gap:4px}.ans small{font-size:12px}}
+@media(min-width:700px) and (max-width:980px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div>
+  <h1>Subnet <span>Lab</span></h1>
+  <p class="sub">حاسبة IPv4 وتقسيم الشبكات والتدريب بالمصري</p>
+ </div>
+ <nav id="nav" aria-label="الأقسام">
+  <a href="#calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>احسب</a>
+  <a href="#split"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M12 9l-6 6M12 9l6 6M12 9v6"/><circle cx="6" cy="18" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg>قسّم</a>
+  <a href="#practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>اتمرن</a>
+  <a href="#cheat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>المرجع</a>
+ </nav>
+</div></header>
+
+<main class="wrap">
+
+<section data-v="calc">
+ <div class="card hello" id="hello" hidden>
+  <p style="margin:0 0 12px"><b>أهلًا!</b> اكتب أي IP وهتعرف الـNetwork والـBroadcast وعدد الأجهزة، ودوس "حسبناها إزاي؟" تشوف الحل خطوة بخطوة. وتحت فيه تقسيم وتدريب.</p>
+  <button type="button" class="pri" id="hok">تمام</button>
+ </div>
+
+ <div class="card">
+  <label for="cin">اكتب الـIP مع البريفكس أو الماسك</label>
+  <input id="cin" aria-describedby="cerr" class="big" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="192.168.1.10/24">
+  <div class="err" id="cerr" role="alert"></div>
+  <div class="stp">
+   <span>البريفكس</span>
+   <button type="button" id="cmin" aria-label="قلل البريفكس">−</button>
+   <b id="cprv" class="ltr"></b>
+   <button type="button" id="cplus" aria-label="زوّد البريفكس">+</button>
+  </div>
+  <div class="chips" id="cex"></div>
+ </div>
+
+ <div class="card" id="cres">
+  <div class="ans" id="cans"></div>
+  <div id="ipRole" role="status"></div>
+  <div class="row tools">
+   <button type="button" id="cprev">قبلها</button>
+   <button type="button" id="cnext">بعدها</button>
+   <button type="button" id="ccopy">نسخ</button>
+  </div>
+  <details class="more"><summary>تفاصيل أكتر</summary><dl class="kv" id="ckv"></dl></details>
+ </div>
+
+ <details class="card big-sum" id="dsteps">
+  <summary>حسبناها إزاي؟ الحل خطوة بخطوة</summary>
+  <ol class="st" id="csteps"></ol>
+ </details>
+
+ <details id="binary" class="card">
+  <summary>شوفها بالـBinary</summary>
+  <p class="hint" style="margin-top:0">الأحمر = جزء الشبكة، والرمادي = جزء الأجهزة.</p>
+  <div class="scroll"><table class="oct" id="coct"></table></div>
+  <details class="more"><summary>الـ32 بت كلهم</summary>
+   <p class="hint" style="margin-top:0">دوس على أي بت في سطر الـIP يتقلب.</p>
+   <div class="scroll" id="cbits"></div>
+  </details>
+ </details>
+</section>
+
+<section data-v="split" hidden>
+ <div class="seg" id="smode" role="group" aria-label="نوع التقسيم">
+  <button type="button" data-m="vlsm">أقسام VLSM</button>
+  <button type="button" data-m="equal">بالتساوي</button>
+  <button type="button" data-m="sum">تلخيص</button>
+ </div>
+
+ <div data-m="vlsm">
+  <div class="g2">
+   <div class="card">
+    <h2>قسّم على حسب الأقسام</h2>
+    <p class="sub" style="margin-bottom:14px">اكتب الشبكة اللي معاك، وكل قسم محتاج كام جهاز (عدّ الراوتر معاهم). إحنا هنرتبهم من الكبير للصغير ونوزع.</p>
+    <label for="vbase">الشبكة اللي معاك</label>
+    <input id="vbase" class="m" dir="ltr" autocomplete="off" spellcheck="false" placeholder="192.168.10.0/24">
+    <div class="err" id="verr" role="alert"></div>
+    <div class="vr hint" style="margin:14px 0 4px"><span>اسم القسم</span><span>كام جهاز</span><span></span></div>
+    <div id="vrows"></div>
+    <div class="row" style="margin-top:6px">
+     <button type="button" class="ink" id="vadd">+ ضيف قسم</button>
+     <button type="button" id="vex">مثال جاهز</button>
+     <button type="button" class="ghost" id="vundo" disabled>تراجع</button>
+    </div>
+   </div>
+   <div class="card">
+    <h3>المساحة اتوزعت إزاي</h3>
+    <div class="bar" id="vbar"></div>
+    <p class="hint" id="vbarn"></p>
+    <div class="nums" id="vbig"></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">الشبكات اللي طلعت</h3><button type="button" id="vcopy">انسخ الجدول</button></div>
+   <div id="vtab" class="vl"></div>
+  </div>
+ </div>
+
+ <div data-m="equal" hidden>
+  <div class="g2">
+   <div class="card">
+    <h2>قسّم بالتساوي</h2>
+    <p class="sub" style="margin-bottom:14px">عايز تقسم الشبكة لكام شبكة نفس الحجم؟</p>
+    <label for="sbase">الشبكة</label>
+    <input id="sbase" class="m" dir="ltr" autocomplete="off" spellcheck="false" placeholder="10.0.0.0/16">
+    <label for="sn" style="margin-top:12px">عدد الشبكات</label>
+    <input id="sn" type="number" min="1" max="65536" inputmode="numeric" class="m">
+    <div class="err" id="serr" role="alert"></div>
+   </div>
+   <div class="card"><h3>حسبناها إزاي؟</h3><ol class="st" id="ssteps"></ol></div>
+  </div>
+  <div class="card" id="sout"></div>
+ </div>
+
+ <div data-m="sum" hidden>
+  <div class="g2">
+   <div class="card">
+    <h2>لمّ كذا شبكة في واحدة</h2>
+    <p class="sub" style="margin-bottom:14px">اسمها Route Summarization. اكتب كل شبكة في سطر، وهنطلعلك شبكة واحدة كبيرة بتغطيهم.</p>
+    <label for="sumin">الشبكات</label>
+    <textarea id="sumin" spellcheck="false"></textarea>
+    <div class="err" id="sumerr" role="alert"></div>
+   </div>
+   <div class="card">
+    <div class="ans" style="grid-template-columns:minmax(0,1fr)"><div class="main"><small>الشبكة الملخصة (Summary)</small><b id="sumres"></b></div></div>
+    <dl class="kv" id="sumkv"></dl>
+    <div class="fb" id="sumwarn"></div>
+    <details id="exactBox" hidden><summary>شبكات تغطي المطلوب بالظبط من غير عناوين زيادة</summary>
+      <pre id="exact" dir="ltr"></pre><button id="copyExact" type="button">نسخ الشبكات</button>
+    </details>
+   </div>
+  </div>
+  <div class="card">
+   <h3>إزاي لقيناها: البتات المشتركة</h3>
+   <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--red)"></i>بتات زي بعض في كل الشبكات</span><span><i style="background:var(--soft)"></i>بتات بتختلف</span></div>
+   <div class="scroll" id="sumbits"></div>
+  </div>
+ </div>
+</section>
+
+<section data-v="practice" hidden>
+ <div class="prow">
+  <div class="seg" id="plv" role="group" aria-label="المستوى">
+   <button type="button" data-lv="1">سهل</button><button type="button" data-lv="2">متوسط</button><button type="button" data-lv="3">صعب</button>
+  </div>
+  <button type="button" class="ink" id="pchal">تحدي 60 ثانية</button>
+ </div>
+ <div class="stats" id="pstats"></div>
+ <div class="card">
+  <div class="timer" id="ptimer" hidden><i id="ptbar"></i></div>
+  <div class="qt" id="pq"></div>
+  <form id="pform" autocomplete="off">
+   <input id="pans" class="big" dir="ltr" spellcheck="false" enterkeyhint="send" aria-label="إجابتك" placeholder="اكتب إجابتك">
+   <button type="submit" class="pri" style="width:100%;margin-top:10px;min-height:54px">شوف إجابتي</button>
+  </form>
+  <div class="row qbtn" id="pch" hidden></div>
+  <div class="fb" id="pfb" role="status"></div>
+  <div class="row qbtn" style="margin-top:12px">
+   <button type="button" class="ghost" id="phint">تلميح</button>
+   <button type="button" class="ghost" id="psol">ورّيني الحل</button>
+   <button type="button" class="ink" id="pnext">اللي بعده</button>
+  </div>
+  <div id="pexp"></div>
+ </div>
+ <details class="card">
+  <summary>نوع الأسئلة</summary>
+  <select id="ptype" aria-label="نوع الأسئلة"></select>
+  <p class="hint">نتايجك بتتحفظ على جهازك بس.</p>
+ </details>
+</section>
+
+<section data-v="cheat" hidden>
+ <div class="card">
+  <h2>اللي لازم تحفظه</h2>
+  <h3 style="margin-top:12px">قيمة كل بت في الأوكتت</h3>
+  <div class="tiles" id="t1"></div>
+  <h3>الماسك بيبقى كام لما تزود وحايد من الشمال</h3>
+  <div class="tiles r" id="t2"></div>
+  <p class="hint">الرقم السحري = 256 ناقص رقم الماسك. مثلًا 192 يعني الشبكات بتنط كل 64.</p>
+ </div>
+ <div class="card">
+  <h3>جدول البريفكسات</h3>
+  <p class="hint" style="margin-top:0">دوس على أي سطر يفتحلك في الحاسبة.</p>
+  <div class="scroll"><table id="ctab"></table></div>
+ </div>
+</section>
+
+<footer>IPv4 بس. الـ‎/31 بنحسبها لينك بين راوترين (2 أجهزة)، والـ‎/32 جهاز واحد.</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=s=>`<span class="ltr">${esc(s)}</span>`;
+const M=0xFFFFFFFF;
+const digits=s=>String(s).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+const ip2n=s=>{const p=digits(s).trim().split('.');if(p.length!==4)return null;let n=0;for(const x of p){if(!/^\d{1,3}$/.test(x)||+x>255)return null;n=n*256+ +x}return n};
+const n2ip=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const pm=p=>p<=0?0:(M<<(32-p))>>>0;
+const m2p=m=>{const v=(~m)>>>0;if((v&(v+1))!==0)return null;return 32-Math.log2(v+1)};
+const parse=s=>{
+ s=digits(s||'').trim();if(!s)return{err:'اكتب IP الأول، زي 192.168.1.10/24'};
+ const [a,b,...r]=s.split(/\s*\/\s*|\s+/);
+ const ip=ip2n(a);if(ip===null)return{err:'الـIP مكتوب غلط. لازم 4 أرقام كل واحد من 0 لـ 255 وبينهم نقط.'};
+ if(b===undefined||r.length)return{err:'ناقصك البريفكس. اكتب مثلًا /24 أو الماسك 255.255.255.0'};
+ let p;if(/^\d{1,2}$/.test(b)){p=+b;if(p>32)return{err:'البريفكس بيبقى من 0 لـ 32 بس.'}}
+ else{const m=ip2n(b);if(m===null)return{err:'الماسك مكتوب غلط.'};p=m2p(m);if(p===null)return{err:'الماسك ده مينفعش: الوحايد لازم تبقى ورا بعض من الشمال، زي 255.255.255.192'}}
+ return{ip,p};
+};
+const info=(ip,p)=>{const m=pm(p),net=(ip&m)>>>0,size=2**(32-p),bc=net+size-1;
+ return{ip,p,m,wc:(~m)>>>0,net,bc,size,hosts:p===32?1:p===31?2:size-2,first:p>=31?net:net+1,last:p>=31?bc:bc-1}};
+const kind=ip=>{const a=ip>>>24,b=(ip>>>16)&255;
+ const c=a<128?'A':a<192?'B':a<224?'C':a<240?'D':'E';
+ const t=a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)?'خاص (Private)':a===127?'Loopback':(a===169&&b===254)?'APIPA':(a===100&&b>=64&&b<=127)?'CGNAT':a>=224&&a<240?'Multicast':a>=240||!a?'محجوز':'خارج النطاقات الخاصة';
+ return{c,t}};
+const PV=[128,64,32,16,8,4,2,1];
+const ON=['الأول','التاني','التالت','الرابع'];
+const okt=(n,k)=>(n>>>(24-8*k))&255;
+const fmt=n=>n.toLocaleString('en');
+
+const steps=i=>{
+ const {p}=i,out=[];
+ const parts=[0,1,2,3].map(j=>Math.max(0,Math.min(8,p-8*j)));
+ const partial=parts.map((x,j)=>x>0&&x<8?L(`${PV.slice(0,x).join('+')} = ${256-2**(8-x)}`):'').filter(Boolean);
+ out.push(['حوّل البريفكس لماسك',`${L('/'+p)} معناها ${p} وحايد من الشمال، يعني ${L(parts.join(' + '))}. كل 8 وحايد = 255${partial.length?`، والأوكتت اللي فيه وحايد أقل من 8 بنجمع قيمهم: ${partial.join('')}`:''}. يبقى الماسك ${L(n2ip(i.m))}`]);
+ if(p===32){out.push(['جهاز واحد','‎/32 معناها العنوان ده لوحده، بتشوفها في الـLoopback أو الـHost route.']);return out}
+ if(p===0){out.push(['كل العناوين','‎/0 هي الـDefault route، بتغطي كل حاجة من 0.0.0.0 لـ 255.255.255.255.']);return out}
+ const k=Math.ceil(p/8)-1,mo=okt(i.m,k),blk=256-mo,io=okt(i.ip,k),no=okt(i.net,k);
+ if(mo===255){
+  out.push(['البريفكس من مضاعفات الـ8',`دي أسهل حالة: سيب أول ${k+1} أوكتت زي ما هم، وصفّر الباقي. الـNetwork = ${L(n2ip(i.net))}`]);
+ }else{
+  const mul=[];for(let x=0;x<256;x+=blk)mul.push(x);
+  const show=mul.length>34?mul.filter(x=>Math.abs(x-no)<=blk*6||x===0):mul;
+  out.push(['طلّع الرقم السحري',`بص على الأوكتت ${ON[k]}، رقم الماسك فيه ${mo}. الرقم السحري = ${L(`256 − ${mo} = ${blk}`)}. يعني الشبكات بتنط كل ${blk}:<div class="mul">${show.map((x,j)=>(j&&show[j-1]!==x-blk?'<span>…</span>':'')+`<span class="${x===no?'on':''}">${x}</span>`).join('')}</div>`]);
+  out.push(['حدد الـNetwork',`الـIP في الأوكتت ${ON[k]} = ${L(io)}، وده واقع بين ${L(no)} و${L(no+blk-1)}. يبقى ناخد ${L(no)}${k<3?' ونصفّر اللي بعده':''}: ${L(n2ip(i.net))}`]);
+ }
+ if(p===31){out.push(['‎/31 حالة خاصة','دي لينك بين راوترين: العنوانين الاتنين بيتستخدموا، ومفيش عنوان محجوز للشبكة أو للـBroadcast.']);return out}
+
+ out.push(['طلّع الـBroadcast',mo===255?`خلي جزء الأجهزة كله 255: ${L(n2ip(i.bc))}`:`${i.bc===M?"دي آخر شبكة في IPv4": "الشبكة اللي بعدها بتبدأ من "+L(n2ip(i.bc+1))}، وآخر عنوان هو الـBroadcast: ${L(n2ip(i.bc))}`]);
+ out.push(['أول وآخر جهاز',`أول جهاز = الـNetwork + 1 = ${L(n2ip(i.first))}<br>آخر جهاز = الـBroadcast − 1 = ${L(n2ip(i.last))}`]);
+ out.push(['عدد الأجهزة',`بتات الأجهزة = 32 − ${p} = ${32-p}. يبقى ${L(`2^${32-p} − 2 = ${fmt(i.hosts)}`)} جهاز (بنطرح 2 عشان الـNetwork والـBroadcast).`]);
+ out.push(['الـWildcard',`اطرح الماسك من 255.255.255.255 تطلع ${L(n2ip(i.wc))}. هتحتاجها في الـACL والـOSPF.`]);
+ return out;
+};
+const stepsHTML=i=>steps(i).map(([t,d])=>`<li><b class="t">${t}</b>${d}</li>`).join('');
+
+const octTable=i=>{
+ const k=i.p===0?0:Math.min(3,Math.ceil(i.p/8)-1),nb=Math.max(0,Math.min(8,i.p-8*k));
+ const row=(lab,v)=>`<tr><th>${lab}</th>${PV.map((b,j)=>{const x=(v&b)?1:0;return`<td class="${j<nb?'n':'h'} b${x}">${x}</td>`}).join('')}<td class="dec">${v}</td></tr>`;
+ return`<caption class="hint" style="caption-side:top;text-align:left;padding-bottom:6px">الأوكتت ${ON[k]}</caption><thead><tr><th></th>${PV.map(b=>`<th>${b}</th>`).join('')}<th></th></tr></thead><tbody>${row('IP',okt(i.ip,k))+row('Mask',okt(i.m,k))+row('Network',okt(i.net,k))+(i.p<31?row('Broadcast',okt(i.bc,k)):'')}</tbody>`;
+};
+const bitRow=(lab,n,p,click)=>`<div class="sr"><span class="sl2">${esc(lab)}</span><div class="bits">${Array.from({length:32},(_,j)=>{const b=(n>>>(31-j))&1,c=`${j<p?'n':'h'} b${b}${j%8===7&&j<31?' gap':''}${j===p-1&&p<32?' cut':''}`;return click?`<button type="button" class="${c}" data-bit="${31-j}" aria-label="IP bit ${j+1}">${b}</button>`:`<span class="${c}">${b}</span>`}).join('')}</div>${click!==undefined?`<span class="sd">${n2ip(n)}</span>`:''}</div>`;
+const LEG=`<div class="leg"><span><i style="background:var(--red)"></i>شبكة = 1</span><span><i style="background:var(--rs)"></i>شبكة = 0</span><span><i style="background:var(--ink)"></i>أجهزة = 1</span><span><i style="background:var(--soft)"></i>أجهزة = 0</span></div>`;
+
+const K='subnetlab.v1';
+const DEF={calc:'192.168.10.77/26',vbase:'192.168.10.0/24',rows:[{n:'Sales',h:50},{n:'IT',h:25},{n:'HR',h:12},{n:'WAN',h:2}],sbase:'10.0.0.0/16',sn:6,sum:'172.16.0.0/24\n172.16.1.0/24\n172.16.2.0/24\n172.16.3.0/24',lv:1,pt:'all',sm:'vlsm',seen:0,stats:{streak:0,best:0,ok:0,tot:0,chal:0}};
+let st;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+
+const copy=async(btn,txt)=>{const o=btn.textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='اتنسخ ✓'}catch(e){btn.textContent='النسخ مش شغال هنا'}setTimeout(()=>btn.textContent=o,1600)};
+
+let cur=null;
+const EX=['192.168.10.77/26','172.16.45.200/20','10.10.10.10 255.255.252.0','200.1.1.130/27'];
+$('cex').insertAdjacentHTML('beforeend',EX.map(e=>`<button type="button" data-e="${esc(e)}">${esc(e)}</button>`).join(''));
+const renderCalc=()=>{
+ const r=parse($('cin').value);
+ $('cerr').textContent=r.err||'';
+ $('cin').setAttribute('aria-invalid',String(!!r.err));
+ for(const id of ['cres','dsteps','binary'])$(id).hidden=!!r.err;
+ if(r.err){cur=null;$('cprv').textContent='—';$('cplus').disabled=$('cmin').disabled=true;return}
+ const i=cur=info(r.ip,r.p),k=kind(i.ip);
+ $('cprv').textContent='/'+i.p;$('cmin').disabled=i.p<=0;$('cplus').disabled=i.p>=32;
+ $('cans').innerHTML=[['Network (الشبكة)',n2ip(i.net)+'/'+i.p,'','main'],['عدد الأجهزة',fmt(i.hosts)],['Broadcast',i.p>=31?'—':n2ip(i.bc)],['أول جهاز',n2ip(i.first)],['آخر جهاز',n2ip(i.last)]].map(([a,b,c,cl])=>`<div class="${cl||''}"><small>${a}</small><b>${esc(b)}</b>${c?`<em>${esc(c.split(' ')[0])} <span class="ltr">${esc(c.split(' ')[1])}</span></em>`:''}</div>`).join('');
+ $('ckv').innerHTML=[['الماسك',n2ip(i.m)],['الـWildcard',n2ip(i.wc)],['كل العناوين',fmt(i.size)],['نوع الـIP',`Class ${k.c} · ${k.t}`,1]].map(([a,b,ar])=>`<dt>${a}</dt><dd class="${ar?'ar':''}">${esc(b)}</dd>`).join('');
+ const reserved=i.p<31&&(i.ip===i.net||i.ip===i.bc);
+ $('ipRole').className=reserved?'warn':'';
+ $('ipRole').textContent=i.p===32?'عنوان واحد فقط، من غير Broadcast.':
+   i.p===31?'وصلة بين نقطتين. العنوانين متاحين ومفيش Broadcast.':
+   i.p===0?'النطاق ده بيشمل كل IPv4. عدد الأجهزة نظري.':
+   reserved?(i.ip===i.net?'ده عنوان الشبكة، مايتخصصش لجهاز.':'ده عنوان الـBroadcast، مايتخصصش لجهاز.'):
+   'العنوان داخل مدى الأجهزة حسب الماسك.';
+ $('csteps').innerHTML=stepsHTML(i);
+ $('coct').innerHTML=octTable(i);
+ $('cbits').innerHTML=bitRow('IP',i.ip,i.p,1)+bitRow('Mask',i.m,i.p,0)+bitRow('Network',i.net,i.p,0)+(i.p<31?bitRow('Broadcast',i.bc,i.p,0):'')+LEG;
+ $('cprev').disabled=i.net===0;$('cnext').disabled=i.bc>=M;
+ st.calc=$('cin').value;save();
+};
+const setCalc=v=>{$('cin').value=v;renderCalc()};
+$('cin').addEventListener('input',renderCalc);
+const stepP=d=>{const r=parse($('cin').value);const ip=r.err?ip2n($('cin').value.split(/[\s/]/)[0])??ip2n('192.168.1.10'):r.ip;const p=Math.max(0,Math.min(32,(r.err?24:r.p)+d));setCalc(n2ip(ip)+'/'+p)};
+$('cmin').addEventListener('click',()=>stepP(-1));$('cplus').addEventListener('click',()=>stepP(1));
+$('cex').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCalc(b.dataset.e)});
+$('cbits').addEventListener('click',e=>{const b=e.target.closest('[data-bit]');if(!b||!cur)return;setCalc(n2ip((cur.ip^(1<<+b.dataset.bit))>>>0)+'/'+cur.p)});
+$('cprev').addEventListener('click',()=>cur&&setCalc(n2ip(cur.net-cur.size)+'/'+cur.p));
+$('cnext').addEventListener('click',()=>cur&&setCalc(n2ip(cur.bc+1)+'/'+cur.p));
+$('ccopy').addEventListener('click',e=>{if(!cur)return;const i=cur;copy(e.currentTarget,`IP: ${n2ip(i.ip)}/${i.p}\nNetwork: ${n2ip(i.net)}\nBroadcast: ${i.p>=31?'N/A':n2ip(i.bc)}\nHosts: ${n2ip(i.first)} - ${n2ip(i.last)} (${i.hosts})\nMask: ${n2ip(i.m)}\nWildcard: ${n2ip(i.wc)}`)});
+$('hok').addEventListener('click',()=>{st.seen=1;save();$('hello').hidden=true});
+
+const syncMode=()=>{document.querySelectorAll('#smode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.sm));document.querySelectorAll('section[data-v=split]>div[data-m]').forEach(d=>d.hidden=d.dataset.m!==st.sm)};
+$('smode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.sm=b.dataset.m;save();syncMode()});
+
+let vhist=[];
+const vPush=()=>{vhist.push(JSON.stringify({rows:st.rows,base:st.vbase}));if(vhist.length>40)vhist.shift();$('vundo').disabled=false};
+const drawRows=()=>{$('vrows').innerHTML=st.rows.map((r,j)=>`<div class="vr"><input id="vn${j}" data-j="${j}" data-f="n" value="${esc(r.n)}" aria-label="اسم القسم"><input id="vh${j}" data-j="${j}" data-f="h" type="number" min="1" inputmode="numeric" class="m" value="${esc(r.h)}" aria-label="عدد الأجهزة"><button type="button" data-del="${j}" aria-label="امسح القسم">✕</button></div>`).join('')};
+const COL=['#e4002b','#111','#9b0020','#555','#ff4d6d','#333','#c2185b','#777'];
+let vlast='';
+const renderV=()=>{
+ const b=parse($('vbase').value);st.vbase=$('vbase').value;save();
+ const clearV=msg=>{
+   $('verr').textContent=msg;
+   for(const id of ['vbar','vbarn','vbig','vtab'])$(id).replaceChildren();
+   vlast='';$('vcopy').disabled=true;
+ };
+ if(b.err)return clearV(b.err);
+ if(!st.rows.length)return clearV('ضيف قسم واحد على الأقل.');
+ const invalid=st.rows.findIndex(r=>!Number.isInteger(+r.h)||+r.h<1||+r.h>4294967294);
+ if(invalid>=0)return clearV('القسم رقم '+(invalid+1)+' محتاج عدد أجهزة صحيح من 1 لـ 4,294,967,294.');
+ $('vcopy').disabled=false;
+ const bi=info(b.ip,b.p);
+ $('verr').textContent=b.ip!==bi.net?`هنبدأ من ${n2ip(bi.net)}/${bi.p}، دي بداية الشبكة اللي كتبتها.`:'';
+ const list=st.rows.map((r,i)=>({n:String(r.n||'قسم '+(i+1)),h:Math.floor(+r.h),i})).filter(r=>r.h>0);
+ list.forEach(r=>{const bits=Math.max(2,Math.ceil(Math.log2(r.h+2)));r.p=32-bits;r.size=2**bits});
+ list.sort((a,c)=>c.size-a.size||a.i-c.i);
+ let c=bi.net;const end=bi.net+bi.size;let need=0,waste=0;
+ for(const r of list){need+=r.size;if(r.p<bi.p||c+r.size>end){r.fail=1;continue}r.x=info(c,r.p);c+=r.size;waste+=r.size-2-r.h}
+ const used=c-bi.net,fails=list.filter(r=>r.fail);
+ $('vbar').innerHTML=list.filter(r=>!r.fail).map((r,j)=>`<div style="width:${r.size/bi.size*100}%;background:${COL[j%COL.length]}" title="${esc(r.n)} /${r.p}">${r.size/bi.size>.08?esc(r.n):''}</div>`).join('')+(used<bi.size?`<div class="f" style="width:${(bi.size-used)/bi.size*100}%">${(bi.size-used)/bi.size>.1?'فاضي':''}</div>`:'');
+ $('vbarn').textContent=need>2**32?'الطلبات أكبر من مساحة IPv4 بالكامل. قلّل عدد الأجهزة.':fails.length?`المساحة مش مكفية: محتاج ${fmt(need)} عنوان والشبكة فيها ${fmt(bi.size)} بس. صغّر البريفكس (مثلًا خليه /${Math.max(0,32-Math.ceil(Math.log2(need)))}).`:`من ${n2ip(bi.net)} لحد ${n2ip(bi.bc)}`;
+ $('vbarn').style.color=fails.length?'var(--red)':'';
+ $('vbig').innerHTML=[[`${Math.round(used/bi.size*100)}%`,'اتستخدم'],[fmt(bi.size-used),'عنوان لسه فاضي'],[fmt(waste),'عنوان زيادة في الأقسام']].map(([a,t])=>`<div><b>${a}</b><span>${t}</span></div>`).join('');
+ $('vtab').innerHTML=list.map(r=>r.fail?`<div><span class="nm">${esc(r.n)} · ${r.h} جهاز</span><span class="bad">مفيش مكان (محتاج /${r.p})</span></div>`:`<div><span class="nm">${esc(r.n)} · ${r.h} جهاز</span><span class="nt">${n2ip(r.x.net)}/${r.p}</span><span class="dt">${n2ip(r.x.first)} → ${n2ip(r.x.last)} · BC ${n2ip(r.x.bc)}</span></div>`).join('');
+ const cell=x=>String(x).replace(/[\t\r\n]/g,' ').replace(/^(?=\s*[=+@-])/,"'");
+ vlast=list.map(r=>r.fail?`${cell(r.n)}\t${r.h}\tNO SPACE`:`${cell(r.n)}\t${r.h}\t${n2ip(r.x.net)}/${r.p}\t${n2ip(r.x.m)}\t${n2ip(r.x.first)}-${n2ip(r.x.last)}\t${n2ip(r.x.bc)}`).join('\n');
+};
+$('vbase').addEventListener('input',renderV);
+$('vrows').addEventListener('focusin',e=>{if(e.target.dataset.f)vPush()});
+$('vrows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;st.rows[+t.dataset.j][t.dataset.f]=t.value;renderV()});
+$('vrows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;vPush();st.rows.splice(+b.dataset.del,1);drawRows();renderV()});
+$('vadd').addEventListener('click',()=>{vPush();st.rows.push({n:'قسم '+(st.rows.length+1),h:10});drawRows();renderV();$('vn'+(st.rows.length-1)).focus()});
+$('vex').addEventListener('click',()=>{vPush();st.rows=JSON.parse(JSON.stringify(DEF.rows));$('vbase').value=DEF.vbase;drawRows();renderV()});
+$('vundo').addEventListener('click',()=>{if(!vhist.length)return;const prev=JSON.parse(vhist.pop());st.rows=prev.rows;$('vbase').value=prev.base;$('vundo').disabled=!vhist.length;drawRows();renderV()});
+$('vcopy').addEventListener('click',e=>copy(e.currentTarget,'Name\tHosts\tNetwork\tMask\tRange\tBroadcast\n'+vlast));
+
+const renderS=()=>{
+ st.sbase=$('sbase').value;st.sn=$('sn').value;save();
+ const b=parse($('sbase').value),n=+$('sn').value;
+ const clear=m=>{$('serr').textContent=m;$('sout').innerHTML='';$('ssteps').innerHTML=''};
+ if(b.err)return clear(b.err);if(!Number.isInteger(n)||n<1||n>65536)return clear('اكتب عدد صحيح من 1 لـ 65536.');
+ const bi=info(b.ip,b.p),bits=Math.ceil(Math.log2(n)),np=bi.p+bits;
+ if(np>30)return clear(`كده هتحتاج /${np} والتقسيم هنا لشبكات LAN لحد /30. ‏/31 لوصلات نقطتين و/32 لعنوان واحد. قلل العدد أو كبّر الشبكة.`);
+ $('serr').textContent='';
+ const sz=2**(32-np),cnt=2**bits,shown=Math.min(cnt,256),s0=info(bi.net,np);
+ $('ssteps').innerHTML=[['استلف بتات',`عايز ${n} شبكة. أقرب قوة لـ2 تكفي هي ${L(`2^${bits} = ${cnt}`)}، يعني هنستلف ${bits} بت.`],['البريفكس الجديد',`${L(`/${bi.p} + ${bits} = /${np}`)} والماسك ${L(n2ip(pm(np)))}`],['حجم كل شبكة',`${L(`2^${32-np} = ${fmt(sz)}`)} عنوان، منهم ${fmt(s0.hosts)} جهاز.`]].map(([t,d])=>`<li><b class="t">${t}</b>${d}</li>`).join('');
+ let h='';for(let j=0;j<shown;j++){const x=info(bi.net+j*sz,np);h+=`<div><span class="nm">${j<n?'شبكة '+(j+1):'زيادة '+(j+1)}</span><span class="nt">${n2ip(x.net)}/${np}</span><span class="dt">${n2ip(x.first)} → ${n2ip(x.last)} · BC ${n2ip(x.bc)}</span></div>`}
+ $('sout').innerHTML=`<h3>الشبكات</h3><div class="vl">${h}</div><p class="hint">${cnt>n?`الشبكات من ${n+1} لـ ${cnt} زيادة، احتفظ بيها لبعدين.`:''}${cnt>shown?` معروض أول ${shown} بس.`:''}</p>`;
+};
+$('sbase').addEventListener('input',renderS);$('sn').addEventListener('input',renderS);
+
+// Merge overlapping or adjacent ranges, then emit the largest aligned block at each step.
+const exactCover=sorted=>{
+ const ranges=[],out=[];
+ for(const {net,bc} of sorted){
+   const last=ranges[ranges.length-1];
+   if(last && net<=last.end+1)last.end=Math.max(last.end,bc);
+   else ranges.push({start:net,end:bc});
+ }
+ for(const {start,end} of ranges){
+   for(let x=start;x<=end;){
+     let size=x===0?2**32:((x & -x)>>>0);
+     while(size>end-x+1)size/=2;
+     out.push(n2ip(x)+'/'+(32-Math.log2(size)));
+     x+=size;
+   }
+ }
+ return out;
+};
+$('copyExact').onclick=e=>copy(e.currentTarget,$('exact').textContent);
+const renderSum=()=>{
+ $('exactBox').hidden=true;$('exact').textContent='';
+ st.sum=$('sumin').value;save();
+ const lines=$('sumin').value.split(/\n|,|،/).map(s=>s.trim()).filter(Boolean);
+ const nets=[],bad=[];
+ for(const l of lines){const r=parse(/[\/\s]/.test(l)?l:l+'/32');if(r.err)bad.push(l);else nets.push(info(r.ip,r.p))}
+ $('sumerr').textContent=bad.length?`السطور دي مش مفهومة: ${bad.slice(0,3).join('، ')}`:'';
+ if(bad.length||!nets.length){$('sumres').textContent='—';$('sumkv').innerHTML='';$('sumbits').innerHTML='';$('sumwarn').textContent='';return}
+ const lo=nets.reduce((a,x)=>Math.min(a,x.net),M),hi=nets.reduce((a,x)=>Math.max(a,x.bc),0);
+ const p=Math.clz32((lo^hi)>>>0),s=info(lo,p);
+ const sorted=[...nets].sort((a,b)=>a.net-b.net);let cov=0,end=-1;
+ for(const x of sorted){const a=Math.max(x.net,end+1);if(x.bc>=a)cov+=x.bc-a+1;end=Math.max(end,x.bc)}
+ $('sumres').textContent=`${n2ip(s.net)}/${p}`;
+ $('sumkv').innerHTML=[['الماسك',n2ip(s.m)],['الـWildcard',n2ip(s.wc)],['البتات المشتركة',p],['من',n2ip(s.net)],['لحد',n2ip(s.bc)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+ const extra=s.size-cov;
+ if(extra){$('exactBox').hidden=false;$('exact').textContent=exactCover(sorted).join('\n')}
+ $('sumwarn').className='fb '+(extra>0?'no':'ok');
+ $('sumwarn').textContent=extra>0?`خد بالك: الملخص ده بيغطي ${fmt(extra)} عنوان زيادة مش في الليستة بتاعتك. لو الراوتر عمله advertise ممكن يسحب ترافيك لشبكات مش عنده.`:'تلخيص مظبوط: بيغطي الشبكات دي بالظبط من غير أي عناوين زيادة.';
+ $('sumbits').innerHTML=nets.slice(0,24).map(x=>bitRow(`${n2ip(x.net)}/${x.p}`,x.net,p)).join('')+`<div style="margin-top:10px">${bitRow(`= ${n2ip(s.net)}/${p}`,s.net,p)}</div>`;
+};
+$('sumin').addEventListener('input',renderSum);
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LVP={1:[24,30],2:[16,30],3:[8,30]};
+const rIp=()=>{const t=rnd(0,2);return ip2n(t===0?`192.168.${rnd(0,255)}.${rnd(1,254)}`:t===1?`10.${rnd(0,255)}.${rnd(0,255)}.${rnd(1,254)}`:`172.${rnd(16,31)}.${rnd(0,255)}.${rnd(1,254)}`)};
+const QT={
+ net:['الـNetwork',q=>`إيه الـ<b>Network</b> بتاعة ${L(q.s)}؟`,i=>n2ip(i.net),'ip'],
+ bc:['الـBroadcast',q=>`إيه الـ<b>Broadcast</b> بتاع ${L(q.s)}؟`,i=>n2ip(i.bc),'ip'],
+ first:['أول جهاز',q=>`إيه <b>أول IP</b> ينفع تديه لجهاز في ${L(q.s)}؟`,i=>n2ip(i.first),'ip'],
+ last:['آخر جهاز',q=>`إيه <b>آخر IP</b> ينفع تديه لجهاز في ${L(q.s)}؟`,i=>n2ip(i.last),'ip'],
+ hosts:['عدد الأجهزة',q=>`الشبكة ${L('/'+q.i.p)} تشيل <b>كام جهاز</b>؟`,i=>String(i.hosts),'num'],
+ mask:['البريفكس ← ماسك',q=>`حوّل ${L('/'+q.i.p)} لـ<b>Subnet Mask</b>`,i=>n2ip(i.m),'ip'],
+ wc:['الـWildcard',q=>`إيه الـ<b>Wildcard</b> بتاع الماسك ${L(n2ip(q.i.m))}؟`,i=>n2ip(i.wc),'ip'],
+ pfx:['تختار البريفكس',q=>`عندك <b>${q.h} جهاز</b>. إيه <b>أصغر شبكة</b> تكفيهم؟ اكتب البريفكس`,i=>'/'+i.p,'pfx'],
+ same:['نفس الشبكة؟',q=>`هل ${L(n2ip(q.i.ip))} و${L(n2ip(q.b))} <b>في نفس الشبكة</b> لو البريفكس ${L('/'+q.i.p)}؟`,null,'yn'],
+};
+$('ptype').innerHTML=`<option value="all">كل الأنواع مع بعض</option>`+Object.entries(QT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+let q=null,answered=false,chal=null;
+const newQ=()=>{
+ const keys=Object.keys(QT),t=st.pt==='all'||!QT[st.pt]?keys[rnd(0,keys.length-1)]:st.pt;
+ const [a,b]=LVP[st.lv]||LVP[1];let p=rnd(a,b),ip=rIp(),o={t};
+ if(t==='pfx'){const max={1:120,2:1000,3:16000}[st.lv]||120;o.h=rnd(2,max);p=32-Math.max(2,Math.ceil(Math.log2(o.h+2)))}
+ if(t==='hosts'&&st.lv>1&&Math.random()<.4)p=rnd(Math.max(a,18),30);
+ o.i=info(ip,p);o.s=`${n2ip(ip)}/${p}`;
+ if(t==='same'){const i=o.i,same=Math.random()<.5;let x;
+  if(same)x=i.net+rnd(1,Math.max(1,i.size-2));else{const up=i.net+i.size*2<=M&&(i.net<i.size||Math.random()<.5);const nn=up?i.net+i.size:i.net-i.size;x=nn+rnd(1,Math.max(1,i.size-2))}
+  o.b=x>>>0;o.yes=same}
+ q=o;answered=false;
+ $('pq').innerHTML=QT[t][1](q);$('pfb').textContent='';$('pexp').innerHTML='';
+ const yn=QT[t][3]==='yn';$('pform').hidden=yn;$('pch').hidden=!yn;
+ $('pch').innerHTML=yn?`<button type="button" data-yn="1" class="ink">أيوه، نفس الشبكة</button><button type="button" data-yn="0" class="ink">لأ، شبكتين مختلفين</button>`:'';
+ $('pans').value='';$('pans').placeholder=QT[t][3]==='ip'?'مثلًا 192.168.1.0':QT[t][3]==='pfx'?'مثلًا /26':'اكتب رقم';
+ $('pans').inputMode=QT[t][3]==='num'?'numeric':'decimal';
+ if(!yn&&location.hash==='#practice'&&matchMedia('(pointer:fine)').matches)$('pans').focus({preventScroll:true});
+};
+const corr=()=>q.t==='same'?(q.yes?'أيوه، نفس الشبكة':'لأ، شبكتين مختلفين'):QT[q.t][2](q.i);
+const check=v=>{
+ const k=QT[q.t][3];
+ if(k==='yn')return(v==='1')===q.yes;
+ v=digits(v).trim().replace(/\s+/g,'');
+ if(k==='ip')return ip2n(v)!==null&&ip2n(v)===ip2n(QT[q.t][2](q.i));
+ if(k==='pfx')return v.replace(/^\//,'')===String(q.i.p);
+ return v.replace(/,/g,'')===QT[q.t][2](q.i);
+};
+const explain=()=>{
+ if(q.t==='pfx'){const bits=32-q.i.p;return`<ol class="st"><li><b class="t">محتاج كام عنوان؟</b>${q.h} جهاز + 2 (الـNetwork والـBroadcast) = ${q.h+2}. أقرب قوة لـ2 تكفي: ${L(`2^${bits} = ${2**bits}`)}</li><li><b class="t">البريفكس</b>${L(`32 − ${bits} = /${q.i.p}`)}، والماسك ${L(n2ip(q.i.m))}</li></ol>`}
+ if(q.t==='same'){const o=info(q.b,q.i.p);return`<ol class="st"><li><b class="t">شبكة الأول</b>${L(n2ip(q.i.ip))} ← ${L(n2ip(q.i.net)+'/'+q.i.p)}</li><li><b class="t">شبكة التاني</b>${L(n2ip(q.b))} ← ${L(n2ip(o.net)+'/'+q.i.p)}</li><li><b class="t">النتيجة</b>${q.yes?'الـNetwork واحدة، يبقى نفس الشبكة.':'الـNetwork مختلفة، يبقى محتاجين راوتر بينهم.'}</li></ol>`}
+ return`<ol class="st">${stepsHTML(q.i)}</ol>`;
+};
+const renderStats=()=>{const s=st.stats;$('pstats').innerHTML=[[s.streak,'ورا بعض'],[s.best,'أحسن'],[s.tot?Math.round(s.ok/s.tot*100)+'%':'—','صح'],[chal?chal.score:s.chal,chal?'التحدي':'أحسن تحدي']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')};
+const showSol=()=>{$('pexp').innerHTML=`<details class="card" open style="margin:14px 0 0"><summary>الحل خطوة بخطوة</summary>${explain()}</details>`};
+const submit=v=>{
+ if(chal&&Date.now()>=chal.end){endChal();return}if(!q)return;if(answered){newQ();return}
+ if(QT[q.t][3]!=='yn'&&!String(v).trim()){$('pans').focus();return}
+ answered=true;const ok=check(v),s=st.stats;s.tot++;
+ if(ok){s.ok++;s.streak++;s.best=Math.max(s.best,s.streak);if(chal)chal.score++}else s.streak=0;
+ $('pfb').className='fb '+(ok?'ok':'no');
+ $('pfb').innerHTML=ok?`صح عليك!${s.streak>2?` ${s.streak} ورا بعض`:''}`:`لأ، الإجابة الصح ${L(corr())}`;
+ if(!ok)showSol();
+ save();renderStats();
+ if(ok&&chal){const current=q;setTimeout(()=>{if(chal&&answered&&q===current)newQ()},450)}
+};
+$('pform').addEventListener('submit',e=>{e.preventDefault();submit($('pans').value)});
+$('pch').addEventListener('click',e=>{const b=e.target.closest('[data-yn]');if(b)submit(b.dataset.yn)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&answered&&location.hash==='#practice'&&e.target.tagName!=='BUTTON'){e.preventDefault();newQ()}},true);
+$('pnext').addEventListener('click',()=>{if(q&&!answered&&!chal){st.stats.streak=0;save();renderStats()}newQ()});
+$('phint').addEventListener('click',()=>{if(!q)return;const i=q.i,k=i.p===0?0:Math.min(3,Math.ceil(i.p/8)-1);
+ $('pfb').className='fb ok';$('pfb').innerHTML=q.t==='pfx'?'زوّد 2 على عدد الأجهزة، ودوّر على أصغر قوة لـ2 أكبر منه أو قده.':q.t==='mask'||q.t==='wc'?`ركّز في الأوكتت ${ON[k]}: الماسك فيه ${okt(i.m,k)}.`:q.t==='hosts'?`بتات الأجهزة = 32 − ${i.p}. ارفع 2 للأس ده واطرح 2.`:`ركّز في الأوكتت ${ON[k]}، والرقم السحري ${256-okt(i.m,k)}.`});
+$('psol').addEventListener('click',()=>{if(!q||answered)return;answered=true;st.stats.streak=0;st.stats.tot++;save();renderStats();$('pfb').className='fb no';$('pfb').innerHTML=`الإجابة ${L(corr())}`;showSol()});
+$('plv').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;st.lv=+b.dataset.lv;save();syncLv();newQ()});
+const syncLv=()=>document.querySelectorAll('#plv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===st.lv));
+$('ptype').addEventListener('change',()=>{st.pt=$('ptype').value;save();newQ()});
+const endChal=()=>{clearInterval(chal.t);const sc=chal.score,best=sc>st.stats.chal;if(best)st.stats.chal=sc;chal=null;save();renderStats();$('ptimer').hidden=true;$('pchal').textContent='تحدي 60 ثانية';
+ answered=true;$('pq').innerHTML=`الوقت خلص! جاوبت <b class="ltr" style="color:var(--red)">${sc}</b> صح${best&&sc?'، ودي أحسن نتيجة ليك لحد دلوقتي':''}.`;$('pform').hidden=true;$('pch').hidden=true;$('pfb').textContent='';$('pexp').innerHTML=''};
+$('pchal').addEventListener('click',()=>{if(chal){endChal();return}
+ chal={score:0,end:Date.now()+60000};$('ptimer').hidden=false;$('pchal').textContent='وقّف';renderStats();newQ();scrollTo({top:0,behavior:'smooth'});
+ chal.t=setInterval(()=>{const left=chal.end-Date.now();$('ptbar').style.width=Math.max(0,left/600)+'%';if(left<=0)endChal()},250)});
+
+$('t1').innerHTML=PV.map((v,j)=>`<div><b>${v}</b><span>2^${7-j}</span></div>`).join('');
+$('t2').innerHTML=PV.map((v,j)=>`<div><b>${256-2**(7-j)}</b><span>${j+1} بت</span></div>`).join('');
+const renderCheat=()=>{let h='';for(let p=0;p<=32;p++){const i=info(0,p),k=Math.max(0,Math.ceil(p/8)-1);h+=`<tr class="pick${cur&&cur.p===p?' cur':''}" data-p="${p}" tabindex="0"><td class="mono"><b>/${p}</b></td><td class="mono">${n2ip(i.m)}</td><td class="mono">${256-okt(i.m,k)}</td><td class="mono">${fmt(i.hosts)}</td><td class="mono">${n2ip(i.wc)}</td></tr>`}
+ $('ctab').innerHTML=`<thead><tr><th>Prefix</th><th>الماسك</th><th>الرقم السحري</th><th>أجهزة</th><th>Wildcard</th></tr></thead><tbody>${h}</tbody>`};
+const pick=e=>{const r=e.target.closest('tr[data-p]');if(!r)return;setCalc((cur?n2ip(cur.ip):'192.168.1.10')+'/'+r.dataset.p);location.hash='calc'};
+$('ctab').addEventListener('click',pick);$('ctab').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e)});
+
+const ALIAS={vlsm:'split',summarize:'split'};
+const route=()=>{let v=location.hash.slice(1);if(ALIAS[v]){if(v==='summarize')st.sm='sum';v=ALIAS[v];syncMode()}
+ if(!['calc','split','practice','cheat'].includes(v))v='calc';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);
+ document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='cheat')renderCheat();if(v==='practice'&&!q)newQ();scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+const start=d=>{
+ let ls=null;try{ls=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+ st=Object.assign(JSON.parse(JSON.stringify(DEF)),ls||{},d&&d.st||{});
+ st.stats=Object.assign({},DEF.stats,st.stats||{});if(!Array.isArray(st.rows))st.rows=DEF.rows;
+ $('cin').value=st.calc;$('vbase').value=st.vbase;$('sbase').value=st.sbase;$('sn').value=st.sn;$('sumin').value=st.sum;$('ptype').value=QT[st.pt]?st.pt:'all';
+ $('hello').hidden=!!st.seen;
+ drawRows();renderCalc();renderV();renderS();renderSum();syncLv();syncMode();renderStats();route();
+
+};
+start();
+}
+</script>
+</body>
+</html>
