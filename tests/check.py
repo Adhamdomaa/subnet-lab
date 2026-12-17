@@ -68,6 +68,7 @@ with sync_playwright() as engine:
     page.fill('#sumin','10.0.0.0/24،10.0.1.0/24')
     assert page.text_content('#sumres')=='10.0.0.0/23' and page.is_hidden('#exactBox')
     page.click('a[href="#practice"]')
+    page.click('summary:has-text("نوع الأسئلة")')
     page.select_option('#ptype','same')
     assert page.is_hidden('#pform') and page.is_visible('#pch')
     page.click('#pchal')
